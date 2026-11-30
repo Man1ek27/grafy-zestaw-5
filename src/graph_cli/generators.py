@@ -36,7 +36,7 @@ def random_flow_network(layers_count: int, rng: random.Random) -> FlowNetwork:
     for layer in layers:
         graph.add_nodes_from(layer)
 
-    for i in range(len(layers) - 1):  # i = 0, ..., N
+    for i in range(len(layers) - 1):
         connect_layers(graph, layers[i], layers[i + 1], rng)
 
     s, t = layers[0][0], layers[-1][0]
@@ -66,11 +66,8 @@ def connect_layers(
     graph: DiGraph, layer: list[int], next_layer: list[int], rng: random.Random
 ) -> None:
     """Łuki z warstwy i do i + 1: z każdego u wychodzi i do każdego v wchodzi łuk."""
-    # każdy wierzchołek warstwy i dostaje łuk do losowego wierzchołka warstwy i + 1
     for u in layer:
         graph.add_edge(u, rng.choice(next_layer))
-
-    # wierzchołki warstwy i + 1 bez łuku wchodzącego dostają go z losowego u
     for v in next_layer:
         if not any(graph.has_edge(u, v) for u in layer):
             graph.add_edge(rng.choice(layer), v)
