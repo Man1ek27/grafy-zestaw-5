@@ -11,17 +11,15 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 from networkx import DiGraph
 
-# wygięcie łuku, gdy istnieją oba łuki u -> v i v -> u (inaczej by się nakładały)
 CURVE = 0.2
-# wygięcie łuku, który narysowany prosto przeszedłby przez inny wierzchołek
 AVOID_CURVE = 0.3
 AVOID_DISTANCE = 0.2
 NODE_SIZE = 500
-ARROW_SHRINK = 13  # strzałka kończy się na brzegu kółka wierzchołka
-LAYER_GAP = 1.6  # odległość między kolejnymi warstwami sieci
-ROW_GAP = 1.2  # odległość między wierzchołkami w jednej warstwie
-LABEL_GAP = 0.3  # minimalna odległość między etykietami łuków
-LABEL_NODE_GAP = 0.2  # etykieta nie może zasłaniać kółka wierzchołka
+ARROW_SHRINK = 13
+LAYER_GAP = 1.6
+ROW_GAP = 1.2
+LABEL_GAP = 0.3
+LABEL_NODE_GAP = 0.2
 
 Position = tuple[float, float]
 
@@ -84,7 +82,6 @@ def free_label_position(
         x, y = label_position(start, end, curve, label_at + shift)
         if any(math.hypot(x - nx, y - ny) < LABEL_NODE_GAP for nx, ny in nodes):
             continue
-        # etykieta jest szersza niż wyższa, więc odległość w pionie liczy się 2×
         distance = min(
             (max(abs(x - lx), 2 * abs(y - ly)) for lx, ly in taken), default=math.inf
         )
@@ -105,7 +102,6 @@ def passes_near_vertex(
     for w, (x, y) in positions.items():
         if w in (u, v) or length2 == 0:
             continue
-        # rzut punktu w na odcinek: t = 0 w u, t = 1 w v
         t = ((x - x1) * dx + (y - y1) * dy) / length2
         if 0 < t < 1 and math.hypot(x1 + t * dx - x, y1 + t * dy - y) < distance:
             return True
@@ -142,7 +138,7 @@ def draw_digraph(
     plt.axis("off")
     plt.title(title)
 
-    taken = []  # miejsca już narysowanych etykiet łuków
+    taken = []
     for u, v in sorted(graph.edges()):
         if graph.has_edge(v, u):
             curve = CURVE
